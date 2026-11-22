@@ -6,6 +6,7 @@
 * Template tests
 * migrate to github; use github actions
 * use own sizefmt
+* actor binary with project-scoped suffix
 * rename agent to actor; use act/ dir
 * fix printing handlers in dry-run
 
