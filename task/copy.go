@@ -253,24 +253,22 @@ func bindiffTransferred(dest, transferred string) (missing, changed bool, diff s
 
 func bindiff(f1, f2 *os.File) (changed bool, diff string, err error) {
 
-	changed, diff = sizeDiff(f1, f2)
-	if changed {
-		return changed, diff, nil
+	changed, diff, err = sizeDiff(f1, f2)
+	if changed || err != nil {
+		return changed, diff, err
 	}
 
 	return contentDiff(f1, f2)
 }
 
-func sizeDiff(f1, f2 *os.File) (changed bool, diff string) {
+func sizeDiff(f1, f2 *os.File) (changed bool, diff string, err error) {
 	st1, err := f1.Stat()
 	if err != nil {
-		err = fmt.Errorf("1st file stat: %w", err)
-		return
+		return false, "", fmt.Errorf("1st file stat: %w", err)
 	}
 	st2, err := f2.Stat()
 	if err != nil {
-		err = fmt.Errorf("2nd file stat: %w", err)
-		return
+		return false, "", fmt.Errorf("2nd file stat: %w", err)
 	}
 
 	if sz1, sz2 := st1.Size(), st2.Size(); sz1 != sz2 {
@@ -284,7 +282,7 @@ func sizeDiff(f1, f2 *os.File) (changed bool, diff string) {
 			nameSize, f1.Name(), sz1, f2.Name(), sz2,
 		)
 	}
-	return changed, diff
+	return changed, diff, nil
 }
 
 func contentDiff(f1, f2 *os.File) (changed bool, diff string, err error) {
