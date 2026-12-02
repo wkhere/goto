@@ -1,4 +1,5 @@
 * Copy fixes:
+  * treat missing dest as changed
   * return stat errors from size diff
 * Template fixes:
   * back up dest with a hard link

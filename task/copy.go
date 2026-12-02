@@ -226,24 +226,25 @@ compareMode:
 func bindiffTransferred(dest, transferred string) (missing, changed bool, diff string, err error) {
 
 	f, err := os.Open(dest)
-	if err != nil {
-		if errors.Is(err, fs.ErrNotExist) {
-			missing = true
-			f, err = os.Open(os.DevNull)
-			if err != nil {
-				panic(err)
-			}
-		} else {
-			err = fmt.Errorf("dest file: %w", err)
-			return
+	if errors.Is(err, fs.ErrNotExist) {
+		st, err := os.Stat(transferred)
+		if err != nil {
+			return true, true, "", fmt.Errorf("transferred file stat: %w", err)
 		}
+		diff = fmt.Sprintf(
+			"--- %s  missing\n+++ %s  size: %d\n",
+			dest, transferred, st.Size(),
+		)
+		return true, true, diff, nil
+	}
+	if err != nil {
+		return false, false, "", fmt.Errorf("dest file: %w", err)
 	}
 	defer f.Close()
 
 	t, err := os.Open(transferred)
 	if err != nil {
-		err = fmt.Errorf("transferred file: %w", err)
-		return
+		return false, false, "", fmt.Errorf("transferred file: %w", err)
 	}
 	defer t.Close()
 
